@@ -18,7 +18,7 @@ export type OpencodeClient = PluginInput["client"]
  */
 export const HandoffSession = (client: OpencodeClient) => {
   return tool({
-    description: "Create a new session with the handoff prompt as an editable draft",
+    description: "Generate a handoff prompt for the user to continue work in a new session",
     args: {
       prompt: tool.schema.string().describe("The generated handoff prompt"),
       files: tool.schema.array(tool.schema.string()).optional().describe("Array of file paths to load into the new session's context"),
@@ -32,24 +32,19 @@ export const HandoffSession = (client: OpencodeClient) => {
         ? `${sessionReference}\n\n${fileRefs}\n\n${args.prompt}`
         : `${sessionReference}\n\n${args.prompt}`
 
-      await client.tui.executeCommand({ body: { command: "session_new" } })
-      // session_new is fire-and-forget (publishes a bus event, returns immediately).
-      // The TUI needs time to navigate to the home screen and mount the new prompt
-      // input before appendPrompt can insert text — otherwise the event is silently
-      // dropped because the input component doesn't exist yet.
-      await new Promise(r => setTimeout(r, 150))
-      await client.tui.appendPrompt({ body: { text: fullPrompt } })
+      // Return the generated prompt for the user to manually create a new session
+      // This works in both CLI and Web environments
+      return `## Handoff Prompt Generated
 
-      await client.tui.showToast({
-        body: {
-          title: "Handoff Ready",
-          message: "Review and edit the draft, then send",
-          variant: "success",
-          duration: 4000,
-        }
-      })
+Please create a new session and paste the following prompt:
 
-      return "Handoff prompt created in new session. Review and edit before sending."
+---
+
+${fullPrompt}
+
+---
+
+Tip: Use \`read_session\` if you need more context from the original session.`
     }
   })
 }

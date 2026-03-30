@@ -39,7 +39,9 @@ USER: $ARGUMENTS
 ---
 
 After generating the handoff message, IMMEDIATELY call handoff_session with your prompt and files:
-\`handoff_session(prompt="...", files=["src/foo.ts", "src/bar.ts", ...])\``
+\`handoff_session(prompt="...", files=["src/foo.ts", "src/bar.ts", ...])\`
+
+This will output a handoff prompt that the user can copy into a new session.`
 
 export const HandoffPlugin: Plugin = async (ctx) => {
   const processedSessions = new Set<string>()
